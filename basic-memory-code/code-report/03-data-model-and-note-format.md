@@ -21,6 +21,21 @@
 
 Evidence: [src/basic_memory/models/knowledge.py](https://github.com/basicmachines-co/basic-memory/blob/14ed21b9eaf892b7774c346898981b355fc92dbe/src/basic_memory/models/knowledge.py), [src/basic_memory/models/project.py](https://github.com/basicmachines-co/basic-memory/blob/14ed21b9eaf892b7774c346898981b355fc92dbe/src/basic_memory/models/project.py), and [src/basic_memory/repository/search_index_row.py](https://github.com/basicmachines-co/basic-memory/blob/14ed21b9eaf892b7774c346898981b355fc92dbe/src/basic_memory/repository/search_index_row.py).
 
+## Logical database structure
+
+```mermaid
+erDiagram
+    PROJECT ||--o{ ENTITY : contains
+    ENTITY ||--o{ OBSERVATION : owns
+    ENTITY ||--o{ RELATION : "is the source of"
+    ENTITY |o--o{ RELATION : "is the resolved target of"
+    ENTITY ||--o{ VECTOR_CHUNK : "supplies text for"
+```
+
+Read the two `RELATION` lines together. Each relation has one source entity and zero or one resolved target entity.
+An entity can serve as the source or target of many relations.
+The [tutorial graph](17-user-tutorial.md#step-6-inspect-the-sqlite-database-directly) shows both roles in three connected notes.
+
 ## Identity rules
 
 Use `external_id` for persistent API references. A database integer is an internal identity.

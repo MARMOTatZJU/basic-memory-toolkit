@@ -113,6 +113,9 @@ Read 23 for a direct installation into a separate Python environment.
 13. [Reference harness design](13-reference-harness-design.md).
 14. [Evaluation, roadmap, and open questions](14-evaluation-roadmap-and-open-questions.md).
 
+Compare record models, retrieval engines, historical queries, and agent memory systems in [Knowledge stores for AI harnesses](26-knowledge-stores-for-ai-harnesses.md).
+For a closer comparison of what agents retain, correct, and recall, see [Agent memory and retrieval systems](27-agent-memory-and-retrieval-systems.md).
+
 ### Check evidence and interfaces
 
 15. [Evidence, discrepancies, and review limits](15-evidence-and-review.md).

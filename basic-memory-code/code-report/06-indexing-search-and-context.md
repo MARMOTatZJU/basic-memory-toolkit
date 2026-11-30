@@ -34,6 +34,10 @@ Evidence: [src/basic_memory/index/watch_coordinator.py](https://github.com/basic
 
 ## Search modes
 
+During indexing, the embedding model converts each passage into a vector, a list of numbers that represents its meaning.
+During semantic search, Basic Memory converts the query into a vector and compares it with the stored passage vectors.
+For example, a query for “try again after failure” can match a passage about retry attempts.
+
 | Mode | Best use | Important limit |
 | --- | --- | --- |
 | Exact permalink | Read a known semantic address. | Address normalization and project context must agree. |

@@ -14,7 +14,7 @@ from urllib.parse import unquote, urlsplit
 def inventory_rows(archive):
     rows = defaultdict(list)
     for row in (archive / "README.md").read_text(encoding="utf-8-sig").splitlines():
-        if not row.lstrip().startswith("|"):
+        if not row.lstrip().startswith(("|", "- ", "* ")):
             continue
         for target in re.findall(r"\]\(([^)]+?\.pdf)\)", row, re.IGNORECASE):
             if not urlsplit(target).scheme:

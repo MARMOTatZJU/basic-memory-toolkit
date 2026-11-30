@@ -1,0 +1,69 @@
+# Agent memory and retrieval systems
+
+[Collection index](README.md) · [Survey of knowledge stores](26-knowledge-stores-for-ai-harnesses.md)
+
+**Basic Memory preserves what people and agents write. Mem0 extracts what an agent may need to remember. LangGraph preserves where a workflow can resume.** All three can support the same assistant. Each preserves a different record, so each answers a different question after a restart. [Basic Memory data model](03-data-model-and-note-format.md) · [Mem0 extraction](https://docs.mem0.ai/core-concepts/how-it-works) · [LangGraph persistence](https://docs.langchain.com/oss/python/langgraph/persistence)
+
+This survey covers memory outside model weights. It compares implemented systems, frameworks, managed services, and selected research prototypes using primary sources reviewed on 2026-11-25. The workload examples and tests are design judgments. Product performance was not benchmarked.
+
+## What persists and how it returns
+
+Read each row as a write and a read. A system can implement several rows. The important distinction is what the caller can recover.
+
+| Family | What a write preserves | What the next read returns | Where the distinction matters |
+| --- | --- | --- | --- |
+| Authored knowledge | A person or agent writes a note. Basic Memory parses observations and named links from its Markdown. | Search finds candidate notes. A separate graph query follows recorded links to related notes. | A reviewer can inspect and correct the decision and its stated reason at the source. [Basic Memory data model](03-data-model-and-note-format.md) · [Graph context](06-indexing-search-and-context.md#what-graph-context-actually-does) |
+| Thread checkpoints and event history | A LangGraph checkpointer saves workflow state by thread. AgentCore short-term memory records interaction events in a session. | A checkpoint supplies state to resume a run. A sequence of messages supplies conversation history. | A transcript may explain what the user requested while omitting the workflow step or pending tool operation. [LangGraph](https://docs.langchain.com/oss/python/langgraph/persistence) · [AgentCore Memory](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/memory.html) |
+| Working memory in the prompt | Letta keeps named memory blocks that persist across interactions. Compaction can also produce a shorter representation of a long conversation. | Attached blocks are already visible to the model on the next call. A summary can carry selected details across a context limit. | An essential instruction is available without a search. Each included block consumes context, and a summary can omit a qualification. [Letta blocks](https://docs.letta.com/v1-sdk/memory/memory-blocks) · [Anthropic on compaction](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents) |
+| Extracted facts and profiles | Mem0 extracts durable facts from messages and scopes them by identifiers such as user or agent. AgentCore offers managed extraction strategies. | The harness searches for relevant facts or preferences across sessions. | Useful for personalization. A correction can leave two competing facts unless the application defines how to supersede one. [Mem0](https://docs.mem0.ai/core-concepts/how-it-works) · [AgentCore Memory](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/memory.html) |
+| Temporal graph memory | Graphiti ingests episodes and derives entities and relationships. A fact can have a validity interval and a link to its source episode. | The harness can retrieve relationships for a time and inspect their supporting episodes. | Useful for changing ownership or preferences. Incorrect entity matching can attach a true statement to the wrong person. Graphiti is a framework the operator integrates. [Graphiti](https://github.com/getzep/graphiti) |
+| Reflective and procedural memory | Reflexion records verbal feedback from trials. Voyager builds a library of executable skills from experience in Minecraft. Both are research examples. | The next attempt can recall a lesson or reuse a skill. | Measure transfer on a new task. A recalled procedure can be obsolete even when the system retrieves it correctly. [Reflexion paper](https://arxiv.org/abs/2303.11366) · [Voyager project](https://voyager.minedojo.org/) |
+| Passage retrieval | An indexing pipeline splits external documents into addressable units. A retrieval-augmented generation (RAG) application selects relevant units for the model. | Amazon Bedrock Knowledge Bases can return passages directly or generate an answer with source citations. LlamaIndex and Haystack expose components for custom pipelines. | Good for manuals, policies, and reports. The application needs a separate write path if a conversation should become durable knowledge. [Bedrock retrieval](https://docs.aws.amazon.com/bedrock/latest/userguide/kb-how-retrieval.html) · [LlamaIndex](https://developers.llamaindex.ai/python/framework/understanding/rag/) · [Haystack](https://docs.haystack.deepset.ai/docs/pipelines) |
+| Graph and summary retrieval over a corpus | Microsoft GraphRAG extracts a graph from documents and builds reports for communities of related entities. | Local search combines information about specific entities with source text. Global search synthesizes across community reports. | Local search fits “What happened to this service?” Global search fits “Which problems recur across services?” Inspect original passages for a specific claim. [GraphRAG query modes](https://microsoft.github.io/graphrag/query/overview/) |
+| Agent-directed retrieval | The system uses the question and available sources to plan additional searches at query time. | Azure AI Search can return grounding material and retrieval activity. The caller can use the evidence or request an answer. | Useful when the second lookup depends on the first. Set limits on model calls, search requests, time, and context. [Azure agentic retrieval](https://learn.microsoft.com/en-us/azure/search/agentic-retrieval-overview) |
+
+## What the harness must decide
+
+1. **Who writes the memory?** In Basic Memory, an author chooses what belongs in the note. In Mem0, a model selects facts from supplied turns by default. A useful extraction test includes a proposal, a rejected alternative, and the final decision. Count how often each becomes a current fact. [Basic Memory note format](03-data-model-and-note-format.md) · [Mem0 extraction](https://docs.mem0.ai/core-concepts/how-it-works)
+2. **Who selects the next context?** Letta can keep a short block visible on every call. Mem0 returns search candidates and the application selects what to include. LangGraph lets the application define the state or query a cross-thread store. A system can preserve a correct record and still omit it from the prompt. [Letta](https://docs.letta.com/v1-sdk/memory/memory-blocks) · [Mem0](https://docs.mem0.ai/core-concepts/how-it-works) · [LangGraph](https://docs.langchain.com/oss/python/langgraph/persistence)
+3. **What does a correction change?** Basic Memory supports revision-aware edits. An accepted edit and its search index can become visible at different times. Mem0 documents additive automatic extraction and explicit update and delete operations. Graphiti can preserve the period when a superseded relationship applied. Choose the behavior required for current answers and historical questions. [Basic Memory edits](04-mcp-interface.md#safe-revision-aware-edits) · [Index consistency](06-indexing-search-and-context.md#read-and-write-consistency) · [Mem0](https://docs.mem0.ai/core-concepts/how-it-works) · [Graphiti](https://github.com/getzep/graphiti)
+4. **Whose memory can the caller read?** A thread ID groups one run. A user or project namespace can span many runs. A source document can have its own permissions. Check the caller’s authorization when selecting candidates and again when opening a cited source. Include stored summaries and cached contexts in deletion tests. [LangGraph persistence](https://docs.langchain.com/oss/python/langgraph/persistence) · [Document-level access control](https://learn.microsoft.com/en-us/azure/search/search-document-level-access-overview)
+5. **What counts as evidence?** A source passage shows what a document says. An extracted fact records the extractor’s interpretation. A checkpoint records application state. Give the model a source reference and revision when the answer needs verification. Keep a summary linked to the records used to produce it. [Bedrock retrieval and citations](https://docs.aws.amazon.com/bedrock/latest/userguide/kb-how-retrieval.html) · [GraphRAG local and global search](https://microsoft.github.io/graphrag/query/overview/)
+
+### Mem0 in detail
+
+The documented write path takes messages and scope identifiers, looks for related memories, extracts facts, and deduplicates them. By default it retains selected facts. The caller can use `infer=False` to supply raw content. At read time the application calls `search` and chooses which returned items enter the prompt. [Mem0 write and read contracts](https://docs.mem0.ai/core-concepts/how-it-works)
+
+The managed platform documents semantic, keyword, entity, and temporal ranking signals. Open-source retrieval depends on the configured vector store and optional reranker. The documentation also distinguishes entity-overlap scoring from the platform’s graph-memory feature. Compare the edition and configuration you would deploy. [Mem0 retrieval and storage](https://docs.mem0.ai/core-concepts/how-it-works)
+
+### Worked example — a change of owner
+
+On Monday a user says “Maya owns the release.” On Thursday the user says “Iris takes over on Friday.” On Saturday, ask four questions. The example describes expected behavior for a harness with both statements available.
+
+| Question | Expected answer | Mechanism to test |
+| --- | --- | --- |
+| Who owns the release now? | Iris. | An edited project record or a scoped profile with an explicit replacement policy. Check whether the later write has reached search. |
+| Who owned it on Thursday? | Maya. | A dated handover record or a temporal relationship. Using the time the second message arrived would move ownership one day early. |
+| Who announced the handover, and what exactly did they say? | Cite the original message and its author if available. | Fetch the source episode or transcript. A summary alone cannot establish the exact wording. |
+| Which approval step should the interrupted run resume? | The last durable workflow state determines the step. The ownership messages alone are insufficient. | Load the thread checkpoint and verify the status of any external approval action before retrying it. |
+
+For Basic Memory, a single handover note can record both people, the effective date, and a link to the decision. This gives a human a reviewable source. For Graphiti, check the validity window and source episode. For Mem0, inspect both extracted facts after the correction. For LangGraph, inspect the thread state. These reads test different properties. [Basic Memory note format](03-data-model-and-note-format.md) · [Graphiti](https://github.com/getzep/graphiti) · [Mem0](https://docs.mem0.ai/core-concepts/how-it-works) · [LangGraph](https://docs.langchain.com/oss/python/langgraph/persistence)
+
+## How to compare candidates on your workload
+
+Start with the same source material, access scope, answer model, and context budget. Include a no-memory run, a recent-message window, and simple passage retrieval as baselines. These reveal whether extraction, graph construction, or an extra retrieval call improves the final result.
+
+| Test | What to measure |
+| --- | --- |
+| Capture and recall | Of the facts worth retaining, how many were written correctly? Of those, how many appear in the first five retrieved records? Score the two stages separately. |
+| Answer and evidence | Of the final answers, how many are correct and supported by the cited passage or episode? Include questions the source cannot answer. |
+| Change over time | Ask before and after a correction. Measure current-answer accuracy, historical accuracy, stale-answer rate, and time until the correction appears in retrieval. |
+| Isolation and deletion | Give two users conflicting preferences. Revoke access to a shared source. Check returned records, citations, and summaries for information the caller can no longer read. |
+| Resume and reuse | Interrupt a run after an external action. Count repeated actions after restart. For a skill library, measure success on new tasks using a recalled skill. |
+| Operating cost | Record model calls and tokens at write time and read time, index rebuild cost, and median and 95th-percentile response latency. Compare cost per correct, supported answer. |
+
+LongMemEval tests extraction, reasoning across sessions, temporal reasoning, updates, and abstention. LoCoMo includes long conversations, event summarization, and dialogue involving images. Both help evaluate conversational recall. Add local cases for access revocation, citations, workflow recovery, and procedural reuse before choosing a system for those tasks. [LongMemEval paper](https://arxiv.org/abs/2410.10813) · [LoCoMo paper](https://arxiv.org/abs/2402.17753)
+
+## Choosing a starting point
+
+For **reviewable project knowledge**, start with Basic Memory. For **conversation-derived preferences**, evaluate Mem0 or AgentCore Memory. For **interrupted workflows**, evaluate a durable LangGraph checkpointer. For **changing relationships with source history**, evaluate Graphiti. For **questions over a document collection**, test passage retrieval before adding GraphRAG or a query planner. The same harness can use several of these systems if it defines which record owns each fact and which system owns execution state.

@@ -329,12 +329,13 @@ Internal table names can change between versions.
    PY
    ```
 
-Expected result: three notes and these three edges:
+The query should return three notes and the three directed relations in this graph.
 
-```text
-Duplicate Delivery Test --validates--> Idempotency Decision
-Duplicate Delivery Test --verifies--> Delivery Requirement
-Idempotency Decision --satisfies--> Delivery Requirement
+```mermaid
+flowchart LR
+    T["Duplicate Delivery Test"] -->|validates| D["Idempotency Decision"]
+    D -->|satisfies| R["Delivery Requirement"]
+    T -->|verifies| R
 ```
 
 Edit Markdown or use note tools to change knowledge.
