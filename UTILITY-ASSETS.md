@@ -15,8 +15,9 @@ A code report of [Basic Memory](https://github.com/basicmachines-co/basic-memory
   - INSTALLTAION MODE:
     - run the complete installation within docker containers by following the [user-tutorial](./basic-memory-code/code-report/17-user-tutorial.md)
       - try to launch docker containers if they are not started.
-        - you are authorized to use Docker
+        - you are authorized to use Docker container
         - if the sandbox blocks Docker access, request the permissions needed for these actions.
+        - If command needs access outside the sandbox, request approval to run it outside the sandbox.
       - stop and remove the created docker containers after stoping the work.
     - maximally leverage the functionalities supported by Basic Memory in mind to boost the efficiency and quality of the work.
       - utilize the Basic Memory-supported GPU-accelerated semantic search to boost the scan/retrieval
