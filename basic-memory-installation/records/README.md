@@ -1,5 +1,9 @@
 # Installation operation records
 
+The [2 December Docker socket access record](2026-12-02-wsl-docker-access.md) records the user’s approval of root-equivalent Docker group access for `ydxu_` in Ubuntu-24.04. A fresh WSL session listed six images without sudo. Run `newgrp docker` in a shell opened before the change.
+
+The current WSL2 host runs Basic Memory 1.0.0 in Docker. Project `main` is available at `http://127.0.0.1:8000/mcp`. The [December runtime record](2026-12-02-wsl-bm-runtime.md) includes storage, verification and service commands.
+
 The [20 November RSI deployment](2026-11-20-rsi-runtime.md) started the services, then removed both containers at the user's request. The retained index is incomplete.
 
 The user authorized dependency Orders 5 through 15.
@@ -20,6 +24,7 @@ Stop before runtime configuration and persistent deployment.
 
 | Order | Record | Result |
 | --- | --- | --- |
+| 7, current WSL2 distribution, 2026-12-02 | [Docker Engine](2026-12-02-wsl-docker-engine.md) | Active and enabled. Disposable hello-world container passed. |
 | Existing database in-place repair, 2026-11-11 | [Repair record](2026-11-11-database-in-place-fix.md) | Passed canonical, runtime identity, all 1,528 authored edges, read/search/context, and agentic-index equivalence checks. |
 | Existing database compatibility, 2026-11-10 | [Container tests and recovery](2026-11-10-database-compatibility.md) | Completed with copy-only YAML/SQLite adaptations, mixed retrieval quality, and verified GPU inference. |
 | 5: systemd | [Attempt 1](2026-11-07-order-05-systemd-attempt-01.md) | Passed. |

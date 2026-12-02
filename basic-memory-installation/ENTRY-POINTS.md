@@ -1,5 +1,11 @@
 # Installation entry points
 
+The [2 December Docker socket access record](records/2026-12-02-wsl-docker-access.md) records the user’s approval of root-equivalent Docker group access for `ydxu_` in Ubuntu-24.04. A fresh WSL session listed six images without sudo. Run `newgrp docker` in a shell opened before the change.
+
+The current WSL2 host runs Basic Memory 1.0.0 in Docker. Project `main` is available at `http://127.0.0.1:8000/mcp`. The [December runtime record](records/2026-12-02-wsl-bm-runtime.md) includes storage, verification and service commands.
+
+On 2 December 2026, the current Ubuntu-24.04 WSL2 installation passed the Docker Engine 29.9.3 and containerd 2.4.2 service checks and the hello-world container test. Run `docker ps` in a fresh WSL session to use the engine. See the [installation record](records/2026-12-02-wsl-docker-engine.md).
+
 Prepared: 2026-11-10, Asia/Shanghai. This reference describes the saved 2026-11-07 installation baseline and the current helper files.
 Image identities below come from saved receipts and the home asset index. This document is not a new live deployment audit.
 

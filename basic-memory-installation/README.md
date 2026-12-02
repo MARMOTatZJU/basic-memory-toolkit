@@ -7,7 +7,15 @@ Start with [QUICK-START.md](QUICK-START.md) for setup, note/search examples, MCP
 
 Use [ENTRY-POINTS.md](ENTRY-POINTS.md) for detailed image identities, script contracts, configuration ownership, storage, and recovery.
 
+## Docker permissions in WSL
+
+On 2 December 2026, `docker images` returned `permission denied` on `/var/run/docker.sock` because `ydxu_` lacked membership in the socket’s `docker` group. The user approved persistent, root-equivalent group access for this account in `Ubuntu-24.04`. After the account was added, a fresh WSL session listed six images without sudo. In a terminal opened before the change, run `newgrp docker`, then `docker images`. [Diagnosis, approval, and verified fix](records/2026-12-02-wsl-docker-access.md)
+
 ## Current state and resume point
+
+The current WSL2 host runs Basic Memory 1.0.0 in Docker. Project `main` is available at `http://127.0.0.1:8000/mcp`. The [December runtime record](records/2026-12-02-wsl-bm-runtime.md) includes storage, verification and service commands.
+
+On 2 December 2026, the current Ubuntu-24.04 WSL2 installation passed the Docker Engine 29.9.3 and containerd 2.4.2 service checks and the hello-world container test. Run `docker ps` in a fresh WSL session to use the engine. See the [installation record](records/2026-12-02-wsl-docker-engine.md).
 
 **20 November 2026 deployment:** Basic Memory and Ollama were started for RSI research, then both containers were removed at the user's request. The notes and Docker volumes remain. An embedding test returned 768 dimensions and reported GPU residency. Shutdown interrupted the serial index. Semantic retrieval and full acceptance remain pending. See the [deployment record](records/2026-11-20-rsi-runtime.md). Historical status below describes earlier checkpoints.
 
@@ -80,7 +88,7 @@ Each row below is a separate entry point. Do not execute the table as one sequen
 | Explain or recheck Order 6 | [Prerequisite guide](docs/order-06-prerequisites.md) | Lists the three packages, exact versions, HTTPS checks, current failure, and repeat commands. |
 | Diagnose the NVIDIA connection | [Connection recovery guide](docs/connection-troubleshooting.md) | Inspect Clash routing and upstream connectivity. Includes Windows, WSL, DNS, and TLS checks. No CA addition is indicated. |
 | Check saved files | `python3 scripts/validate-bundle.py` | Python 3.11 or later. Writes the local static report. |
-| Resolve Docker socket permission denied | `sudo docker images` and [Docker access guide](docs/docker-access.md) | Group access is now fixed and verified. Existing terminals need newgrp docker. The guide records its root-level permissions. |
+| Resolve Docker socket permission denied | `newgrp docker`, then `docker images`. See [Docker access guide](docs/docker-access.md) | Group access is now fixed and verified. Existing terminals need newgrp docker. The guide records its root-level permissions. |
 | Read host prerequisites | `bash scripts/preflight.sh` | Reads host, GPU, and tool versions. Installs no software. |
 | Follow an installation operation | [Runbook](docs/runbook.md) | Details each operation, effects, prerequisites, and expected checks. |
 | Inspect completed Order 7 | `sudo docker version`, `sudo containerd --version`, and [result](records/2026-11-07-order-07-docker-engine-attempt-01.md) | Expected: Docker 29.9.3, containerd 2.4.2, active and enabled services. |
@@ -180,6 +188,9 @@ clone; use the essential-assets baseline index for durable comparison data.
 | [docs/sources-and-provenance.md](docs/sources-and-provenance.md) | First-party sources, local evidence, and reference provenance. | Check a claim or revisit version research. |
 | [records/README.md](records/README.md) | Index of operation records and preparation evidence. | Open to locate the latest attempt. |
 | [records/TEMPLATE.md](records/TEMPLATE.md) | Result, artifact, verification, and resume record template. | Copy for each authorized attempt. |
+| [records/2026-12-02-wsl-docker-engine.md](records/2026-12-02-wsl-docker-engine.md) | WSL2 Docker Engine installation and verification. | Current host runtime record. |
+| [records/2026-12-02-wsl-bm-runtime.md](records/2026-12-02-wsl-bm-runtime.md) | Basic Memory application build, GPU embedding service, and MCP deployment. | Current WSL runtime and service commands. |
+| [records/2026-12-02-wsl-docker-access.md](records/2026-12-02-wsl-docker-access.md) | Docker socket permissions and account membership on the December host. | Diagnosis, repair and verification commands. |
 | [config/versions.env](config/versions.env) | Application, package, model, and image pins. | Loaded by the shell helpers. |
 | [config/runtime.env.example](config/runtime.env.example) | UID, GID, notes path, MCP port, and project settings. | Copy during runbook Step 6, then edit. |
 | [config/build-constraints.txt](config/build-constraints.txt) | Pinned application build backends. | Consumed during the image build. |

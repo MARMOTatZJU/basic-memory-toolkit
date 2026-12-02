@@ -1,5 +1,7 @@
 # Docker socket access in WSL2
 
+The [2 December Docker socket access record](../records/2026-12-02-wsl-docker-access.md) records the user’s approval of root-equivalent Docker group access for `ydxu_` in Ubuntu-24.04. A fresh WSL session listed six images without sudo. Run `newgrp docker` in a shell opened before the change.
+
 ## Initial diagnosis
 
 A normal docker images command returned permission denied for unix:///var/run/docker.sock.

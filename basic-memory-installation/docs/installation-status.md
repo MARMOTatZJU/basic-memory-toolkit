@@ -1,5 +1,11 @@
 # Installation status and resume checkpoint
 
+The [2 December Docker socket access record](../records/2026-12-02-wsl-docker-access.md) records the user’s approval of root-equivalent Docker group access for `ydxu_` in Ubuntu-24.04. A fresh WSL session listed six images without sudo. Run `newgrp docker` in a shell opened before the change.
+
+The current WSL2 host runs Basic Memory 1.0.0 in Docker. Project `main` is available at `http://127.0.0.1:8000/mcp`. The [December runtime record](../records/2026-12-02-wsl-bm-runtime.md) includes storage, verification and service commands.
+
+On 2 December 2026, the current Ubuntu-24.04 WSL2 installation passed the Docker Engine 29.9.3 and containerd 2.4.2 service checks and the hello-world container test. Run `docker ps` in a fresh WSL session to use the engine. See the [installation record](../records/2026-12-02-wsl-docker-engine.md).
+
 ## 20 November 2026 RSI deployment
 
 The user selected installation mode, then requested container removal. Both containers were stopped and removed. The project `main` mapped to the RSI research folder. The cached Nomic model passed a 768-dimensional application embedding test with reported GPU residency. Shutdown interrupted the serial index. The named volumes remain. Semantic retrieval, MCP client use, persistence tests, and backup restoration remain unverified. See the [deployment record](../records/2026-11-20-rsi-runtime.md). The status below is historical.
